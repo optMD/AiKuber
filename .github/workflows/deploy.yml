@@ -9,7 +9,21 @@ env:
   DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r infra/services/ai-inference/requirements.txt
+      - name: Unit tests
+        working-directory: infra/services/ai-inference
+        run: python -m unittest discover -s tests -v
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
